@@ -7,7 +7,7 @@ import { transcript, GRADE_POINTS, GRADE_POINTS_4 } from '../data/transcript.js'
 <BaseLayout
     title="GPA Calculator - Alex's Dashboard"
     favicon="/assets/queens_favicon.svg"
-    extraCss={["/css/list-ui.css?v=2", "/css/modal.css?v=2", "/css/gpa.css?v=2"]}
+    extraCss={["/css/list-ui.css?v=2", "/css/modal.css?v=2", "/css/gpa.css?v=3"]}
 >
     <Fragment slot="head">
         <script is:inline define:vars={{ transcript, GRADE_POINTS, GRADE_POINTS_4 }}>
@@ -99,5 +99,5 @@ import { transcript, GRADE_POINTS, GRADE_POINTS_4 } from '../data/transcript.js'
         })();
     </script>
 
-    <script type="module" src="/js/gpa-page.js?v=1" is:inline></script>
+    <script type="module" src="/js/gpa-page.js?v=2" is:inline></script>
 </BaseLayout>

@@ -117,7 +117,7 @@ function renderTerm(term) {
             </div>
             <div class="gpa-term-footer">
                 <span class="gpa-term-gpa-label">Term GPA</span>
-                <span class="gpa-term-gpa-value" data-term-gpa="${term.term}">—</span>
+                <span class="gpa-term-gpa-value"><span data-term-gpa="${term.term}">—</span><span class="gpa-scale-suffix"> / 4.3</span></span>
                 <span class="gpa-term-gpa4" data-term-gpa4="${term.term}"></span>
                 <span class="gpa-term-units" data-term-units="${term.term}"></span>
             </div>
@@ -175,13 +175,13 @@ function renderSummary() {
     const el = document.getElementById('gpa-summary');
     el.innerHTML = `
         <div class="list-summary-main">
-            <span class="list-summary-value" id="cumulative-gpa-value">—</span>
-            <span class="list-summary-label">Cumulative GPA</span>
+            <span class="list-summary-value"><span id="cumulative-gpa-value">—</span><span class="gpa-scale-suffix"> / 4.3</span></span>
+            <span class="list-summary-label">Cumulative GPA · Queen's 4.3 scale</span>
         </div>
         <div class="list-summary-stats">
             <div class="list-summary-stat">
                 <span class="list-summary-stat-value" id="cumulative-gpa4-value">—</span>
-                <span class="list-summary-stat-label">4.0 Scale</span>
+                <span class="list-summary-stat-label">On a 4.0 Scale</span>
             </div>
             <div class="list-summary-stat">
                 <span class="list-summary-stat-value" id="cumulative-units-value">0.00</span>

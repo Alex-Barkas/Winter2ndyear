@@ -196,6 +196,15 @@
     color: var(--text-primary);
 }
 
+/* "/ 4.3" after each primary GPA: names the scale without competing with
+   the number itself. */
+.gpa-scale-suffix {
+    font-size: 0.55em;
+    font-weight: 500;
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
 /* Secondary, muted -- the 4.3-scale value above is the primary reading;
    this is just a reference conversion alongside it. */
 .gpa-term-gpa4 {

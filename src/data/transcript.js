@@ -26,9 +26,9 @@ export const GRADE_POINTS_4 = {
 
 // `grade: null` means ungraded (in progress or not yet started) and is
 // excluded from every GPA calculation -- it is NOT the same as a 0.
-// `units: null` means the transcript doesn't list a credit weight yet
-// (2026 Fall courses, still being finalized); the calculator page lets the
-// user fill that in alongside the grade.
+// Fall 2026 units are editable calendar estimates pending transcript confirmation.
+// https://www.queensu.ca/academic-calendar/engineering-applied-sciences/academic-plans/mathematics-engineering/mathematics-engineering-basc-class-2027/mathematics-engineering-basc-class-2027.pdf
+// https://www.queensu.ca/academic-calendar/archive/2024-2025/engineering-applied-sciences/academic-plans/mathematics-engineering/mathematics-engineering.pdf
 export const transcript = [
     {
         term: '2024-fall', label: '2024 Fall', status: 'complete',
@@ -85,14 +85,14 @@ export const transcript = [
         ],
     },
     {
-        term: '2026-fall', label: '2026 Fall', status: 'upcoming',
+        term: '2026-fall', label: '2026 Fall', status: 'upcoming', estimatedUnits: true,
         courses: [
-            { code: 'MECH 321', name: 'Solid Mechanics II', units: null, grade: null },
-            { code: 'MECH 328', name: 'Dynamics & Vibration', units: null, grade: null },
-            { code: 'MECH 330', name: 'Applied Thermo II', units: null, grade: null },
-            { code: 'MECH 398', name: 'Mechanical Eng Lab I', units: null, grade: null },
-            { code: 'MTHE 326', name: 'Functs. Of A Complex Variable', units: null, grade: null },
-            { code: 'MTHE 351', name: 'Probability I', units: null, grade: null },
+            { code: 'MECH 321', name: 'Solid Mechanics II', units: 3.50, grade: null },
+            { code: 'MECH 328', name: 'Dynamics & Vibration', units: 3.50, grade: null },
+            { code: 'MECH 330', name: 'Applied Thermo II', units: 3.50, grade: null },
+            { code: 'MECH 398', name: 'Mechanical Eng Lab I', units: 2.00, grade: null },
+            { code: 'MTHE 326', name: 'Functs. Of A Complex Variable', units: 3.50, grade: null },
+            { code: 'MTHE 351', name: 'Probability I', units: 3.50, grade: null },
         ],
     },
 ];

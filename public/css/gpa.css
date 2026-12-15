@@ -1,247 +1,106 @@
-/* GPA calculator page. Reuses list-ui.css's .list-summary recipe for the
-   cumulative banner; everything below is specific to the per-term tables. */
-
-.gpa-term {
-    margin-bottom: 2.5rem;
+#gpa-content {
+    max-width: 940px;
+    font-variant-numeric: tabular-nums;
+    --line: 1px solid var(--border-strong);
 }
-
-.gpa-term-header {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-    cursor: pointer;
-    user-select: none;
-}
-
-.gpa-term-header:hover h2 {
-    color: var(--accent-color);
-}
-
-.gpa-term-header h2 {
-    font-family: var(--font-mono);
-    font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-}
-
-.gpa-term-chevron {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+#gpa-content header { gap: .7rem; margin-bottom: 1.3rem; }
+#gpa-content h1 { font-size: clamp(2rem, 6vw, 3rem); }
+#gpa-content .subtitle, #gpa-content details p {
+    font: 1.05rem/1.45 var(--font-sans);
     color: var(--text-muted);
-    width: 1em;
-    flex-shrink: 0;
-    text-align: center;
+    margin: 0;
+    letter-spacing: normal;
+    text-transform: none;
 }
-
-/* Plain show/hide, no transition -- matches this app's convention for
-   toggled UI (e.g. .grade-group-rows.collapsed in grades.css). */
-.gpa-term-body.collapsed {
-    display: none;
+#gpa-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-solid);
+    font: 600 .9rem system-ui;
 }
-
-.gpa-term-status {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 0.2rem 0.5rem;
-    border-radius: 0.25rem;
-    font-weight: 600;
-}
-
-.gpa-term-status.status-complete {
-    background: rgba(46, 204, 113, 0.12);
+#gpa-summary div { padding: 1.1rem 1.4rem; }
+#gpa-summary div:last-child {
+    background: color-mix(in srgb, var(--color-success) 9%, transparent);
     color: var(--color-success);
 }
+#gpa-summary strong { display: block; font: 600 2.25rem var(--font-mono); }
+#gpa-summary strong::after { content: ' / 4.3'; font-size: .9rem; color: var(--text-muted); }
 
-.gpa-term-status.status-in-progress {
-    background: color-mix(in srgb, var(--color-info) 12%, transparent);
-    color: var(--color-info);
+.gpa-tools, .gpa-term summary {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
 }
-
-.gpa-term-status.status-upcoming {
-    background: var(--surface-2);
-    color: var(--text-muted);
+.gpa-tools { margin: .6rem 0 1.2rem; align-items: start; font: .9rem system-ui; }
+#gpa-content summary, #gpa-content button { cursor: pointer; }
+.gpa-tools summary { padding: .7rem 0; }
+#gpa-content details p { margin: .6rem 0; }
+.gpa-tools a, .gpa-row button { color: var(--color-success); }
+#gpa-content button {
+    background: transparent;
+    border: none;
+    font: 500 .8rem system-ui;
+    min-height: 40px;
 }
-
+#reset-gpa { color: inherit; flex: none; }
+#reset-gpa:disabled { color: var(--text-muted); cursor: default; }
+#gpa-content button:enabled:hover, .gpa-tools summary:hover { text-decoration: underline; }
+#gpa-terms h2 { margin: 2rem 0 1rem; font-size: 1.4rem; }
+.gpa-term {
+    margin-bottom: .9rem;
+    border: var(--line);
+    border-radius: 12px;
+    padding: 0 1.2rem;
+    background: var(--surface-1);
+}
+.gpa-term summary {
+    align-items: center;
+    font: 600 1rem var(--font-mono);
+    padding: 1rem 0;
+}
+.gpa-term summary::before { content: '›'; color: var(--text-muted); }
+.gpa-term[open] summary::before { transform: rotate(90deg); }
+.gpa-term summary span { margin-left: auto; font: 500 .9rem system-ui; text-align: right; }
 .gpa-row {
     display: grid;
-    grid-template-columns: 1fr 100px 120px 90px;
+    grid-template-columns: minmax(0, 1fr) 6rem 11rem 6rem;
     align-items: center;
     gap: 1rem;
-    padding: 0.6rem 0.25rem;
-    border-bottom: 1px solid var(--border-color);
+    padding: .9rem 0;
+    border-top: var(--line);
+    font: .95rem var(--font-mono);
 }
-
-.gpa-row-head {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+.gpa-row small, .gpa-row label, .grade-value {
+    display: block;
     color: var(--text-muted);
-    opacity: 0.6;
-    border-bottom-color: var(--border-strong);
+    font: .85rem/1.5 system-ui;
 }
-
-.gpa-course {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    min-width: 0;
-}
-
-.gpa-course-code {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--text-primary);
-}
-
-.gpa-course-name {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* A completed term's course was edited away from its official transcript
-   value. Amber, same family as the grade calculator's DROPPED badge --
-   this app's existing convention for "you changed this, not the source
-   data." */
-.gpa-override-badge {
-    display: inline-block;
-    align-self: flex-start;
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 600;
-    padding: 0.1rem 0.35rem;
-    border-radius: 0.25rem;
-    background-color: rgba(255, 171, 0, 0.1);
-    color: #ffab00;
-    width: fit-content;
-}
-
-.gpa-row.overridden .gpa-units-input,
-.gpa-row.overridden .gpa-grade-select {
-    border-color: #ffab00;
-}
-
-.gpa-units,
-.gpa-grade,
-.gpa-points {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-}
-
-.gpa-points {
-    text-align: right;
-    color: var(--text-muted);
-}
-
-.gpa-grade-badge {
-    display: inline-block;
-    padding: 0.15rem 0.5rem;
-    border-radius: 0.25rem;
-    background: var(--surface-2);
-    font-weight: 600;
-}
-
-.gpa-units-input,
-.gpa-grade-select {
+.grade-value { text-align: right; }
+.gpa-row input, .gpa-row select {
+    display: block;
     width: 100%;
-    background: var(--surface-2);
-    border: 1px solid var(--border-color);
+    min-height: 44px;
+    margin-top: .2rem;
+    padding: 0 .5rem;
+    font: 1rem system-ui;
+    background: var(--bg-color);
     color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    padding: 0.35rem 0.4rem;
-    border-radius: 0.4rem;
+    border: var(--line);
+    border-radius: 7px;
 }
-
-.gpa-units-input:focus,
-.gpa-grade-select:focus {
-    outline: none;
-    border-color: var(--accent-color);
-}
-
-.gpa-grade-select option {
-    background: var(--select-bg);
-    color: var(--select-text);
-}
-
-.gpa-term-footer {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.75rem 0.25rem 0;
-    margin-top: 0.25rem;
-}
-
-.gpa-term-gpa-label {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    opacity: 0.7;
-}
-
-.gpa-term-gpa-value {
-    font-family: var(--font-mono);
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-/* "/ 4.3" after each primary GPA: names the scale without competing with
-   the number itself. */
-.gpa-scale-suffix {
-    font-size: 0.55em;
-    font-weight: 500;
-    color: var(--text-muted);
-    opacity: 0.7;
-}
-
-/* Secondary, muted -- the 4.3-scale value above is the primary reading;
-   this is just a reference conversion alongside it. */
-.gpa-term-gpa4 {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    opacity: 0.7;
-}
-
-.gpa-term-units {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    opacity: 0.6;
-    margin-left: auto;
-}
-
-@media (max-width: 640px) {
-    .gpa-row {
-        grid-template-columns: 1fr 72px 90px 64px;
-        gap: 0.5rem;
-    }
-
-    .gpa-course-name {
-        display: none;
-    }
-
-    /* Finger-sized: these are ~28-30px tall at desktop sizing, and they sit
-       in tightly-stacked rows where a mis-tap lands on the row above. */
-    .gpa-units-input,
-    .gpa-grade-select {
-        min-height: 38px;
-    }
-
-    /* The term header is the collapse/expand control for the whole term --
-       give it a real hit area rather than just the text's line box. */
-    .gpa-term-header {
-        padding: 0.35rem 0;
-    }
+#gpa-content :focus-visible { outline: 2px solid var(--color-success); outline-offset: 2px; }
+@media (max-width: 700px) {
+    #gpa-content { padding: 1rem .85rem 3rem; }
+    #gpa-summary div { padding: .8rem; }
+    #gpa-summary { font-size: .8rem; }
+    #gpa-summary strong { font-size: 1.65rem; }
+    .gpa-term { padding: 0 .8rem; }
+    .gpa-term summary { font-size: .9rem; gap: .45rem; }
+    .gpa-row { grid-template-columns: 1fr 1.9fr; gap: .55rem; }
+    .gpa-row > div { grid-column: 1 / -1; }
+    .gpa-row label { min-width: 0; }
+    .grade-value { grid-column: 1 / -1; }
 }

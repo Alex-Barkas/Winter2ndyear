@@ -7,7 +7,7 @@ import { transcript, GRADE_POINTS, GRADE_POINTS_4 } from '../data/transcript.js'
 <BaseLayout
     title="GPA Calculator - Alex's Dashboard"
     favicon="/assets/queens_favicon.svg"
-    extraCss={["/css/list-ui.css?v=2", "/css/modal.css?v=2", "/css/gpa.css?v=3"]}
+    extraCss={["/css/list-ui.css?v=2", "/css/modal.css?v=2", "/css/gpa.css?v=4"]}
 >
     <Fragment slot="head">
         <script is:inline define:vars={{ transcript, GRADE_POINTS, GRADE_POINTS_4 }}>
@@ -27,7 +27,7 @@ import { transcript, GRADE_POINTS, GRADE_POINTS_4 } from '../data/transcript.js'
         <div class="modal-content">
             <h3>This page is locked</h3>
             <div class="input-group">
-                <label>Password</label>
+                <label for="gpa-password-input">Password</label>
                 <input type="password" id="gpa-password-input" class="input-field" autocomplete="off" autofocus>
             </div>
             <p id="gpa-password-error" class="hidden" style="color:var(--color-danger); font-size:0.8rem; margin-top:-0.5rem; margin-bottom:1rem;">Incorrect password.</p>
@@ -41,10 +41,22 @@ import { transcript, GRADE_POINTS, GRADE_POINTS_4 } from '../data/transcript.js'
         <header>
             <a href="/" class="back-link">← Back to Dashboard</a>
             <h1>GPA Calculator</h1>
-            <p class="subtitle">Every graded term is pre-filled from your transcript. Fill in grades for courses still in progress to see how they move your cumulative GPA.</p>
+            <p class="subtitle">Choose a grade to see your projected GPA. Blank grades are skipped. Your estimates stay in this browser.</p>
         </header>
 
-        <div id="gpa-summary" class="list-summary"></div>
+        <div id="gpa-summary" aria-live="polite">
+            <div>Transcript GPA<strong id="baseline"></strong></div>
+            <div>Projected GPA<strong id="projection"></strong></div>
+        </div>
+        <div class="gpa-tools">
+            <details>
+                <summary>How Queen's 4.3 scale works</summary>
+                <p>Multiply each course's grade value by its units. Add the results and divide by the total units of graded courses. For example, an A in a 3-unit course adds 12 points.</p>
+                <p id="gpa-math"></p>
+                <a href="https://www.queensu.ca/registrar/academic-info/grades/official-gpa-scale">Queen's grading scale</a>
+            </details>
+            <button id="reset-gpa" disabled>Reset estimates</button>
+        </div>
 
         <div id="gpa-terms"></div>
     </main>
@@ -99,5 +111,5 @@ import { transcript, GRADE_POINTS, GRADE_POINTS_4 } from '../data/transcript.js'
         })();
     </script>
 
-    <script type="module" src="/js/gpa-page.js?v=2" is:inline></script>
+    <script type="module" src="/js/gpa-page.js?v=3" is:inline></script>
 </BaseLayout>

@@ -1,0 +1,136 @@
+﻿/* Shared page layout and controls, using the same theme tokens as GPA. */
+:root {
+    --panel-border: 1px solid var(--border-strong);
+    --selected-bg: color-mix(in srgb, var(--color-success) 9%, var(--surface-solid));
+}
+.site-nav { margin-bottom: 0; }
+.site-nav-inner { gap: .35rem; }
+.nav-link, .theme-toggle { text-transform: none; font-family: system-ui, sans-serif; }
+.nav-link.active { color: var(--color-success); background: var(--selected-bg); }
+body :focus-visible { outline: 2px solid var(--color-success); outline-offset: 3px; }
+main.container { font-variant-numeric: tabular-nums; }
+main.container > header { gap: .7rem; margin-bottom: 1.4rem; }
+main.container h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.15;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+main.container > header .subtitle {
+    margin: 0;
+    max-width: 68ch;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    opacity: 1;
+    font: 1.05rem/1.45 var(--font-sans);
+}
+.subtitle a, .view-btn:hover, .back-link:hover { color: var(--color-success); }
+.back-link { opacity: 1; font: .88rem/1.6 system-ui; letter-spacing: normal; }
+main.container section { margin-bottom: 2rem; }
+.section-header, .section-label { margin-bottom: .85rem; }
+.section-label {
+    font: 600 1.15rem var(--font-mono);
+    color: var(--text-primary);
+    opacity: 1;
+    letter-spacing: -.03em;
+    text-transform: capitalize;
+    padding: 0;
+}
+.list-summary, .final-grade-banner, .todo-input-container, .cal-side-card,
+.grade-card, .course-card, .modal-content, .details-content {
+    background-color: var(--surface-solid);
+    border: var(--panel-border);
+    border-radius: 14px;
+}
+.list-summary, .final-grade-banner { background-color: var(--selected-bg); }
+.list-summary-label, .list-summary-stat-label, .grade-progress-label {
+    font: 500 .85rem/1.4 system-ui;
+    text-transform: none;
+    letter-spacing: normal;
+    opacity: 1;
+}
+.list-group-header, .grade-group-header { border-radius: 8px; }
+.list-group-name, .grade-group-name, .cal-side-card h3 {
+    font: 600 .95rem var(--font-mono);
+    letter-spacing: normal;
+    text-transform: none;
+}
+.assignment-item, .todo-item {
+    background-color: var(--surface-solid);
+    border-radius: 10px;
+}
+.assignment-item:hover, .todo-item:hover, .grade-row:hover {
+    background-color: var(--surface-solid-hover);
+}
+.input-field, .list-search input, .final-grade-select, .grade-input:not(.synced) {
+    background-color: var(--bg-color);
+    border-color: var(--border-strong);
+    border-radius: 7px;
+}
+.todo-input-container .input-field, .modal-content .input-field { min-height: 44px; }
+#course-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 1rem; }
+.course-card { min-width: 0; justify-content: space-between; }
+.course-code { font-size: .9rem; opacity: 1; }
+.course-actions { flex-wrap: wrap; }
+.course-actions .action-btn { min-height: 40px; }
+#gpa-content button[data-lock] { padding-right: .75rem; font-weight: 600; }
+#gpa-content button:disabled { color: var(--text-muted); cursor: default; }
+.gpa-row :disabled { opacity: 1; }
+.gpa-row .grade-value { line-height: 1.35; }
+.gpa-row:has(select:disabled) .grade-value { color: var(--color-success); }
+
+/* Semester directory */
+.semester-directory { max-width: 1000px; }
+.term-list { display: grid; gap: .85rem; }
+.semester {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 12rem 1fr auto;
+    gap: 1rem;
+    padding: 1.35rem;
+    border: var(--panel-border);
+    border-radius: 14px;
+    background: var(--surface-solid);
+    font: .9rem/1.5 system-ui;
+}
+.current-term { background: var(--selected-bg); }
+.semester a, .term-links a { text-decoration: none; color: var(--text-primary); }
+.semester h3 { font: 600 1.2rem var(--font-mono); margin-bottom: .35rem; }
+.semester-link > span { color: var(--text-muted); }
+.current-term .semester-link > span, .semester h3 span, .semester-link:hover h3 { color: var(--color-success); }
+.semester nav, .term-links, .semester-courses { display: flex; gap: .45rem; flex-wrap: wrap; }
+.semester nav a, .term-links a {
+    font: 500 .9rem/1.4 system-ui;
+    background: var(--bg-color);
+    border: var(--panel-border);
+    padding: .65rem .9rem;
+    border-radius: 8px;
+}
+.semester-courses a {
+    font: .8rem var(--font-mono);
+    color: var(--text-muted);
+    padding: .4rem .5rem;
+    background: var(--surface-2);
+    border-radius: 6px;
+}
+.semester nav a:hover, .term-links a:hover, .semester-courses a:hover {
+    color: var(--color-success);
+    border-color: currentColor;
+}
+@media (max-width: 840px) {
+    .semester { grid-template-columns: 1fr; padding: 1rem; gap: .85rem; }
+    .semester nav a { flex: 1; text-align: center; }
+    .semester-courses a { padding-block: .65rem; }
+}
+@media (max-width: 700px) {
+    main.container, main#gpa-content {
+        padding: 1rem .85rem calc(var(--mobile-nav-height) + 1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .site-nav-inner { width: 100%; gap: 0; }
+    .site-nav .theme-toggle { flex: 0 0 44px; }
+    .site-nav .nav-link { font-size: clamp(.75rem, 3.4vw, .9rem); }
+    .nav-link.active { box-shadow: inset 0 2px var(--color-success); }
+    .course-card, .grade-card, .todo-input-container, .list-summary { padding: .9rem; }
+    .term-links a { padding-inline: .6rem; }
+}

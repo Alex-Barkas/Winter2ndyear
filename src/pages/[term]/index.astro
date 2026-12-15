@@ -25,16 +25,19 @@ const { term, studentData, meta } = Astro.props;
 
     <main class="container">
         <header>
-            <div class="header-titling">
-                <h1>{meta.label}</h1>
-            </div>
+            <a href="/" class="back-link">← All semesters</a>
+            <h1>{meta.label}</h1>
+            <nav class="term-links" aria-label="Semester tools">
+                <a href={`/${term}/assignments`}>Assignments</a>
+                <a href={`/${term}/grades`}>Grades</a>
+                <a href="/calendar">Calendar</a>
+            </nav>
         </header>
 
         <div class="content-stack">
             <section>
                 <div class="section-header">
-                    <h2 class="section-label">{meta.heading}</h2>
-                    <a href={`/${term}/assignments`} class="view-btn">All Deliverables →</a>
+                    <h2 class="section-label">Courses</h2>
                 </div>
                 <div id="course-list" class="list-grid">
                     <!-- Courses injected via JS -->

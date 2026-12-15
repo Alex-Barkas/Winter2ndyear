@@ -186,8 +186,8 @@
 
 {#if courseCode}
     <div class="final-grade-banner single-course" style="display: flex;">
-        <span class="final-grade-label">Final Grade</span>
-        <select class="final-grade-select" style={`color:${finalGradeColor()}; border-color:${finalGradeColor()};`}
+        <label for="target-grade" class="final-grade-label">Target grade</label>
+        <select id="target-grade" class="final-grade-select" style={`color:${finalGradeColor()}; border-color:${finalGradeColor()};`}
             value={finalGrade} onchange={handleFinalGradeChange}>
             <option value="">— Not set —</option>
             {#each ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'] as letter}

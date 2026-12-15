@@ -6,8 +6,20 @@ const GRADE_POINTS_4 = window.__GRADE_POINTS_4 || {};
 const GRADE_OPTIONS = Object.keys(GRADE_POINTS);
 
 const OVERRIDES_KEY = 'gpa_overrides';
-// { [courseCode]: { units: number|null, grade: string|null } }
+// { [courseCode]: { units: number|null, grade: string|null, locked?: boolean } }
 let overrides = Prefs.get(OVERRIDES_KEY, {});
+
+function isLocked(course) {
+    return course.locked || !!overrides[course.code]?.locked;
+}
+
+function isEstimate(course) {
+    return !!overrides[course.code] && !isLocked(course);
+}
+
+function isComplete(term) {
+    return term.courses.every(c => c.grade != null || isLocked(c));
+}
 
 function findCourseAndTerm(code) {
     for (const term of TRANSCRIPT) {
@@ -17,10 +29,9 @@ function findCourseAndTerm(code) {
     return {};
 }
 
-// Effective units/grade for a course: an override always wins over the
-// transcript default, including an explicit override back to null (clearing
-// a field the user had filled in).
+// A final transcript lock takes precedence over older browser estimates.
 function effective(course) {
+    if (course.locked) return course;
     const o = overrides[course.code];
     const units = o && Object.prototype.hasOwnProperty.call(o, 'units') ? o.units : course.units;
     const grade = o && Object.prototype.hasOwnProperty.call(o, 'grade') ? o.grade : course.grade;
@@ -60,7 +71,8 @@ function renderRow(course) {
     const { grade, units } = effective(course);
     return `<div class="gpa-row" data-course="${code}">
         <div><b>${code}</b><small>${escapeHtml(course.name)}</small>
-            <button hidden type="button">Restore ${course.grade || 'blank'} · ${course.units} units</button>
+            ${course.grade == null ? `<button type="button" data-lock aria-label="${isLocked(course) ? 'Unlock' : 'Lock'} ${code} grade">${isLocked(course) ? 'Unlock grade' : 'Lock grade'}</button>` : ''}
+            <button hidden data-restore type="button">Restore ${course.grade || 'blank'} · ${course.units} units</button>
         </div>
         <label>Units<input aria-label="${code} units" type="number" inputmode="decimal"
             min="0.01" step="any" placeholder="Units" value="${escapeHtml(units)}"></label>
@@ -73,26 +85,31 @@ function renderRow(course) {
 }
 
 function renderTerm(term) {
-    const complete = term.status === 'complete';
-    const changed = term.courses.some(c => overrides[c.code]);
+    const complete = isComplete(term);
+    const changed = term.courses.some(isEstimate);
     return `<details class="gpa-term" data-term="${term.term}" ${!complete || changed ? 'open' : ''}>
         <summary>${escapeHtml(term.label)} <span></span></summary>
-        ${term.estimatedUnits ? '<p>Units are estimated from the course calendar. Adjust them to match SOLUS.</p>' : ''}
+        ${term.estimatedUnits && !complete ? '<p>Units are estimated from the course calendar. Adjust them to match SOLUS.</p>' : ''}
         ${term.courses.map(renderRow).join('')}
     </details>`;
 }
 
 function updateRow(row, course) {
     const { units, grade } = effective(course);
-    row.querySelector('button').hidden = !overrides[course.code];
+    const locked = isLocked(course);
+    row.querySelector('input').disabled = locked;
+    row.querySelector('select').disabled = locked;
+    const lock = row.querySelector('[data-lock]');
+    if (lock) lock.disabled = !(units > 0 && grade);
+    row.querySelector('[data-restore]').hidden = !isEstimate(course);
     row.querySelector('.grade-value').textContent = !(units > 0)
-        ? 'Enter units above 0' : grade ? GRADE_POINTS[grade].toFixed(1) + ' / 4.3' : 'Skipped';
+        ? 'Enter units above 0' : grade ? (locked ? 'Locked · ' : '') + GRADE_POINTS[grade].toFixed(1) + ' / 4.3' : 'Skipped';
 }
 
 function recompute() {
     for (const term of TRANSCRIPT) {
         const result = totals(term.courses.map(effective));
-        const changed = term.status === 'complete' && term.courses.some(c => overrides[c.code]);
+        const changed = isComplete(term) && term.courses.some(isEstimate);
         list.querySelector(`[data-term="${term.term}"] summary span`).textContent =
             (changed ? 'Edited · ' : '') + 'Term GPA ' + result.gpa;
     }
@@ -101,12 +118,13 @@ function recompute() {
     document.getElementById('gpa-math').textContent = result.units
         ? `Projection: ${+result.points.toFixed(4)} points ÷ ${+result.units.toFixed(3)} units = ${result.gpa}. With A+ capped at 4.0: ${result.comparison} / 4.0.`
         : 'Choose a grade and enter positive units to begin.';
-    reset.disabled = !courses.some(c => overrides[c.code]);
+    document.getElementById('baseline').textContent = totals(courses.map(c => isLocked(c) ? effective(c) : c)).gpa;
+    reset.disabled = !courses.some(isEstimate);
 }
 
 function render() {
-    const planned = TRANSCRIPT.filter(t => t.status !== 'complete').reverse();
-    const completed = TRANSCRIPT.filter(t => t.status === 'complete').reverse();
+    const planned = TRANSCRIPT.filter(t => !isComplete(t)).reverse();
+    const completed = TRANSCRIPT.filter(isComplete).reverse();
     list.innerHTML = planned.map(renderTerm).join('') +
         '<h2>Completed terms</h2>' + completed.map(renderTerm).join('');
     for (const row of list.querySelectorAll('[data-course]')) {
@@ -150,14 +168,35 @@ list.addEventListener('change', event => {
     if (event.target.matches('select')) edit(event.target.closest('[data-course]'), false);
 });
 list.addEventListener('click', event => {
-    if (event.target.matches('button')) edit(event.target.closest('[data-course]'), true);
+    const row = event.target.closest('[data-course]');
+    if (event.target.matches('[data-restore]')) edit(row, true);
+    if (!event.target.matches('[data-lock]')) return;
+    const code = row.dataset.course;
+    const { course } = findCourseAndTerm(code);
+    const { grade, units } = effective(course);
+    const locked = !isLocked(course);
+    if (!confirm(locked
+        ? `Lock ${code} at ${grade} (${units} units)? This counts toward your transcript GPA in this browser and survives Reset estimates.`
+        : `Unlock ${code}? Its grade will count only toward projected GPA again.`)) return;
+    const next = { ...overrides, [code]: { grade, units, locked } };
+    Prefs.set(OVERRIDES_KEY, next);
+    if (Prefs.get(OVERRIDES_KEY, {})[code]?.locked !== locked) {
+        alert('Could not save this change. Check browser storage and try again.');
+        return;
+    }
+    overrides = next;
+    render();
+    const button = list.querySelector(`[data-course="${code}"] [data-lock]`);
+    button.closest('details').open = true;
+    button.focus();
 });
 reset.addEventListener('click', () => {
-    if (!confirm('Clear all estimates and restore transcript grades and default units?')) return;
-    overrides = {};
+    if (!confirm('Clear all estimates? Locked grades and their units will stay saved.')) return;
+    for (const course of courses) {
+        if (isEstimate(course)) delete overrides[course.code];
+    }
     Prefs.set(OVERRIDES_KEY, overrides);
     render();
 });
 
-document.getElementById('baseline').textContent = totals(courses).gpa;
 render();

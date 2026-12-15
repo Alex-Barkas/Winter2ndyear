@@ -12,10 +12,10 @@ const path = Astro.url.pathname;
 const isActive = (href: string) => href === '/' ? path === '/' : path.startsWith(href);
 
 const links = [
-    ...(showAllSemesters ? [{ href: '/', label: 'all semesters' }] : []),
-    { href: '/calendar', label: 'calendar' },
-    { href: '/todo', label: 'to-do' },
-    { href: '/gpa', label: 'gpa' },
+    ...(showAllSemesters ? [{ href: '/', label: 'Semesters' }] : []),
+    { href: '/calendar', label: 'Calendar' },
+    { href: '/todo', label: 'To-do' },
+    { href: '/gpa', label: 'GPA' },
 ];
 ---
 
@@ -23,7 +23,7 @@ const links = [
     <div class="site-nav-inner">
         <nav class="site-nav-links">
             {links.map(({ href, label }) => (
-                <a href={href} class={`nav-link ${isActive(href) ? 'active' : ''}`}>{label}</a>
+                <a href={href} aria-current={isActive(href) ? 'page' : undefined} class={`nav-link ${isActive(href) ? 'active' : ''}`}>{label}</a>
             ))}
             <button type="button" class="theme-toggle" aria-label="Switch between light and dark theme">
                 <svg class="icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

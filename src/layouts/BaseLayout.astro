@@ -48,6 +48,7 @@ const faviconType = favicon.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
     <link rel="icon" type={faviconType} href={`${favicon}?v=5`}>
     <link rel="stylesheet" href="/css/style.css?v=9">
     {extraCss.map((href) => <link rel="stylesheet" href={href} />)}
+    <link rel="stylesheet" href="/css/dashboard.css?v=1">
     {description && <meta name="description" content={description} />}
     <slot name="head" />
 </head>

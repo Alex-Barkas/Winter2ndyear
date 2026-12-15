@@ -79,9 +79,9 @@ export const transcript = [
         ],
     },
     {
-        term: '2026-summer', label: '2026 Summer', status: 'in-progress',
+        term: '2026-summer', label: '2026 Summer', status: 'complete',
         courses: [
-            { code: 'APSC 221', name: 'Economic and Business Practice', units: 3.00, grade: null },
+            { code: 'APSC 221', name: 'Economic and Business Practice', units: 3.00, grade: 'A+', locked: true },
         ],
     },
     {
